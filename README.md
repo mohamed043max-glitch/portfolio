@@ -12,9 +12,9 @@ Hand-written HTML, CSS and JavaScript; no framework, no build step.
 
 | Project | Type |
 | --- | --- |
-| Beauty Store | client work |
-| Masar Academy | client work |
 | Riad Anbar | concept build, built to a reference |
+| Beauty Store | client work |
 | Hartwell & Co. | training build |
+| Masar Academy | client work |
 
 Screenshots of the projects were captured from the live sites.
