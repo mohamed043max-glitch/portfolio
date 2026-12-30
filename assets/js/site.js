@@ -45,6 +45,7 @@
     if (audio) {
       audio.setAttribute('src', 'assets/audio/greet-' + lang + '.mp3');
       audio.setAttribute('data-lang', lang);
+      try { audio.load(); } catch (e) {}
     }
     var setBtns = document.querySelectorAll('[data-set-lang]');
     for (var i = 0; i < setBtns.length; i++) {
@@ -86,15 +87,16 @@
 
   function playGreeting() {
     var audio = greetAudio();
-    if (!audio) return;
-    try {
-      audio.currentTime = 0;
-      var p = audio.play();
-      if (p && p.then) {
-        p.then(function () { setVoiceState(true); })
-         .catch(function () { setVoiceState(false); }); // no file or blocked: stay quiet
-      } else { setVoiceState(true); }
-    } catch (e) { setVoiceState(false); }
+    if (!audio) return null;
+    // iOS throws if currentTime is set before the media has any data
+    try { if (audio.readyState > 0) audio.currentTime = 0; } catch (e) {}
+    var p = null;
+    try { p = audio.play(); } catch (e) { setVoiceState(false); return null; }
+    if (p && p.then) {
+      p.then(function () { setVoiceState(true); })
+       .catch(function () { setVoiceState(false); });
+    } else { setVoiceState(true); }
+    return p;
   }
 
   function toggleGreeting() {
@@ -105,40 +107,47 @@
   }
 
   /* ---------------- the greeting arms itself ---------------- */
-  /* The page opens straight into the site. The greeting starts on the visitor's
-     first real interaction, once, and never again on its own. */
+  /* The page opens straight into the site. The file is fetched and buffered on load,
+     then the greeting starts on the visitor's first real gesture: once, from inside
+     the gesture handler itself, and it retries on the next gesture if a browser
+     refuses the first attempt. */
   function initGreetingArm() {
     var audio = greetAudio();
     if (!audio) return;
 
-    var armed = true;
-    var EVENTS = ['pointerdown', 'touchstart', 'mousedown', 'keydown', 'wheel', 'scroll'];
+    audio.preload = 'auto';
+    try { audio.load(); } catch (e) {}
 
-    function disarm() {
-      armed = false;
+    var settled = false;
+    var pending = false;
+    // bubble phase on the document: a capture listener on window runs before the
+    // browser has registered the gesture as user activation, and the play is refused
+    var EVENTS = ['touchend', 'touchstart', 'pointerup', 'pointerdown', 'mousedown', 'click', 'keydown'];
+
+    function off() {
       for (var i = 0; i < EVENTS.length; i++) {
-        window.removeEventListener(EVENTS[i], onFirst, true);
+        document.removeEventListener(EVENTS[i], onGesture, false);
       }
     }
 
-    function onFirst(e) {
-      if (!armed) return;
-      disarm();
-      // an explicit press on the speaker or the replay link is the visitor's own choice
+    function onGesture(e) {
+      if (settled || pending) return;
+      if (!greetAudio()) return; // the element is not there yet: stay armed
       var t = e && e.target;
-      if (t && t.closest && t.closest('.voice-toggle')) return;
-      if (!audio.paused) return; // already playing, nothing to start
-      playGreeting();
+      if (t && t.closest && t.closest('.voice-toggle')) { settled = true; off(); return; }
+      if (!audio.paused) { settled = true; off(); return; }
+
+      var p = playGreeting();
+      if (!p || !p.then) { settled = true; off(); return; }
+      pending = true;
+      // a promise that never settles must not block the next gesture
+      setTimeout(function () { pending = false; }, 1500);
+      p.then(function () { pending = false; settled = true; off(); })
+       .catch(function () { pending = false; /* refused: stay armed and try again */ });
     }
 
     for (var i = 0; i < EVENTS.length; i++) {
-      (function (type, delay) {
-        if (!delay) { window.addEventListener(type, onFirst, { capture: true, passive: true }); return; }
-        // a scroll position restored by the browser is not an interaction: watch scroll a beat later
-        setTimeout(function () {
-          if (armed) window.addEventListener(type, onFirst, { capture: true, passive: true });
-        }, delay);
-      })(EVENTS[i], EVENTS[i] === 'scroll' ? 600 : 0);
+      document.addEventListener(EVENTS[i], onGesture, { passive: true });
     }
   }
 
