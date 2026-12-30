@@ -16,5 +16,6 @@ Hand-written HTML, CSS and JavaScript; no framework, no build step.
 | Beauty Store | client work |
 | Hartwell & Co. | training build |
 | Masar Academy | client work |
+| Samra Roastery | client work, custom WordPress theme |
 
 Screenshots of the projects were captured from the live sites.
