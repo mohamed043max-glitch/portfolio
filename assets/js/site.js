@@ -6,7 +6,6 @@
   var doc = document.documentElement;
   var LANG_KEY = 'mt.lang';
   var THEME_KEY = 'mt.theme';
-  var ENTER_KEY = 'mt.entered';
 
   /* ---------------- language ---------------- */
   function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -105,33 +104,42 @@
     else playGreeting();
   }
 
-  /* ---------------- intro ---------------- */
-  function initIntro() {
-    var intro = document.getElementById('intro');
-    if (!intro) return;
+  /* ---------------- the greeting arms itself ---------------- */
+  /* The page opens straight into the site. The greeting starts on the visitor's
+     first real interaction, once, and never again on its own. */
+  function initGreetingArm() {
+    var audio = greetAudio();
+    if (!audio) return;
 
-    var already = false;
-    try { already = sessionStorage.getItem(ENTER_KEY) === '1'; } catch (e) {}
+    var armed = true;
+    var EVENTS = ['pointerdown', 'touchstart', 'mousedown', 'keydown', 'wheel', 'scroll'];
 
-    if (already) { intro.classList.add('is-done'); intro.setAttribute('aria-hidden', 'true'); return; }
-
-    document.body.classList.add('is-locked');
-
-    function enter(withSound) {
-      if (withSound) playGreeting();
-      intro.classList.add('is-done');
-      intro.setAttribute('aria-hidden', 'true');
-      document.body.classList.remove('is-locked');
-      try { sessionStorage.setItem(ENTER_KEY, '1'); } catch (e) {}
+    function disarm() {
+      armed = false;
+      for (var i = 0; i < EVENTS.length; i++) {
+        window.removeEventListener(EVENTS[i], onFirst, true);
+      }
     }
 
-    var sound = document.getElementById('enterSound');
-    var quiet = document.getElementById('enterQuiet');
-    if (sound) sound.addEventListener('click', function () { enter(true); });
-    if (quiet) quiet.addEventListener('click', function () { enter(false); });
+    function onFirst(e) {
+      if (!armed) return;
+      disarm();
+      // an explicit press on the speaker or the replay link is the visitor's own choice
+      var t = e && e.target;
+      if (t && t.closest && t.closest('.voice-toggle')) return;
+      if (!audio.paused) return; // already playing, nothing to start
+      playGreeting();
+    }
 
-    // never hold the page hostage
-    setTimeout(function () { if (!intro.classList.contains('is-done')) enter(false); }, 12000);
+    for (var i = 0; i < EVENTS.length; i++) {
+      (function (type, delay) {
+        if (!delay) { window.addEventListener(type, onFirst, { capture: true, passive: true }); return; }
+        // a scroll position restored by the browser is not an interaction: watch scroll a beat later
+        setTimeout(function () {
+          if (armed) window.addEventListener(type, onFirst, { capture: true, passive: true });
+        }, delay);
+      })(EVENTS[i], EVENTS[i] === 'scroll' ? 600 : 0);
+    }
   }
 
   /* ---------------- reveals ---------------- */
@@ -219,7 +227,7 @@
     }
     applyTheme(theme, false);
     applyLang(guessLang(), false);
-    initIntro();
+    initGreetingArm();
     initReveals();
     initMenu();
     initForm();
@@ -242,10 +250,8 @@
       applyTheme(doc.getAttribute('data-theme') === 'dark' ? 'light' : 'dark', true);
     });
 
-    ['voiceBtn', 'voiceBtn2'].forEach(function (id) {
-      var b = document.getElementById(id);
-      if (b) b.addEventListener('click', toggleGreeting);
-    });
+    var replay = document.getElementById('voiceBtn2');
+    if (replay) replay.addEventListener('click', toggleGreeting);
     var greet = greetAudio();
     if (greet) {
       greet.addEventListener('ended', function () { setVoiceState(false); });

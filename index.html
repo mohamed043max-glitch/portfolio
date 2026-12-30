@@ -16,30 +16,6 @@
 </head>
 <body>
 
-<!-- ============ intro / voice gate ============ -->
-<div class="intro" id="intro" aria-hidden="false">
-  <div class="intro__langs" role="group" aria-label="Language / اللغة">
-    <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
-    <button type="button" data-set-lang="ar" aria-pressed="false">عربي</button>
-  </div>
-  <div class="intro__inner">
-    <span class="intro__mark" aria-hidden="true">M<i>t</i></span>
-    <p class="intro__name">
-      <span class="intro__line"><span class="en">Mohamed</span><span class="ar">محمد</span></span>
-      <span class="intro__line intro__line--serif"><span class="en">Tamer</span><span class="ar">تامر</span></span>
-    </p>
-    <p class="intro__kicker"><span class="en">Web Developer · Beni Suef, Egypt</span><span class="ar">مطوّر مواقع · بني سويف، مصر</span></p>
-    <div class="intro__actions">
-      <button class="btn btn--primary intro__enter" id="enterSound" type="button">
-        <span class="en">Enter with sound</span><span class="ar">ادخل بالصوت</span>
-        <span class="btn__wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-      </button>
-      <button class="intro__quiet" id="enterQuiet" type="button"><span class="en">continue without sound</span><span class="ar">كمّل من غير صوت</span></button>
-    </div>
-    <p class="intro__note"><span class="en">A spoken hello, about fifteen seconds. Browsers only play sound after a tap.</span><span class="ar">ترحيب بصوت، حوالي ربع دقيقة. المتصفح مش بيشغّل صوت غير لما تدوس.</span></p>
-  </div>
-</div>
-
 <!-- ============ top bar ============ -->
 <header class="top" id="top">
   <a class="brand" href="#hero" aria-label="Mohamed Tamer">
@@ -54,10 +30,6 @@
     <a href="#contact"><span class="en">Contact</span><span class="ar">تواصل</span></a>
   </nav>
   <div class="top__tools">
-    <button class="icon-btn voice-toggle" id="voiceBtn" type="button" aria-label="Play the spoken greeting" aria-pressed="false" title="Play the spoken greeting">
-      <svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h3l5 4V5L7 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-      <svg class="ic-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="1.6" fill="currentColor"/></svg>
-    </button>
     <button class="icon-btn lang-btn" id="langBtn" type="button" aria-label="Switch language">ع</button>
     <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch theme">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/></g></svg>
