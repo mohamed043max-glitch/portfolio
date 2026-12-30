@@ -258,6 +258,20 @@ html[data-lang="ar"] .proj__text h3{letter-spacing:0}
 .proj__shot{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--card-2)}
 .proj__shot img{width:100%;height:auto;transition:transform .8s var(--ease),filter .8s var(--ease)}
 .proj:hover .proj__shot img{transform:scale(1.02)}
+/* how a project was built (Riad Anbar) */
+.proj__how{margin-top:16px;border-top:1px solid var(--line-2)}
+.proj__how summary{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:13px 0 3px;cursor:pointer;list-style:none;color:var(--mute);
+  font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;transition:color .3s;
+}
+html[data-lang="ar"] .proj__how summary{letter-spacing:0;text-transform:none;font-size:12.5px}
+.proj__how summary::-webkit-details-marker{display:none}
+.proj__how summary:hover{color:var(--accent)}
+.proj__how .acc__sign{width:14px;height:14px;flex:0 0 14px}
+.proj__how[open] .acc__sign::after{transform:scaleY(0);opacity:0}
+.proj__how-body{padding:4px 0 2px}
+.proj__how-body p{margin-top:10px;color:var(--dim);font-size:13.5px;line-height:1.75;max-width:62ch}
 .proj--flip .proj__text{order:2}
 .proj--flip .proj__shot{order:1}
 
