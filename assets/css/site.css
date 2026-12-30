@@ -47,7 +47,7 @@ html[data-theme="light"]{
 }
 
 *,*::before,*::after{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{scroll-padding-top:88px;-webkit-text-size-adjust:100%}
 html:not(.no-js){scroll-behavior:smooth}
 body{
   margin:0;background:var(--bg);color:var(--ink);
@@ -430,8 +430,8 @@ html.js .reveal.is-in{opacity:1;transform:none}
 @media (max-width:820px){
   .nav{
     position:fixed;inset:66px 0 auto;flex-direction:column;gap:0;
-    background:color-mix(in srgb,var(--bg) 96%,transparent);
-    backdrop-filter:blur(18px);border-bottom:1px solid var(--line);
+    background:var(--bg);
+    box-shadow:0 30px 60px -30px rgba(0,0,0,.75);border-bottom:1px solid var(--line);
     padding:10px var(--pad) 22px;margin:0;
     transform:translateY(-12px);opacity:0;pointer-events:none;
     transition:transform .4s var(--ease),opacity .35s var(--ease);
