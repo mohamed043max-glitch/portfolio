@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-lang="en" data-theme="dark" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mohamed Tamer — Web Developer</title>
+<meta name="description" content="Mohamed Tamer builds websites in Beni Suef, Egypt. Hand-written HTML, CSS and JavaScript: online stores, course platforms and Arabic right-to-left sites, designed, built and deployed.">
+<meta name="theme-color" content="#08080A">
+<meta property="og:title" content="Mohamed Tamer — Web Developer">
+<meta property="og:description" content="Online stores, course platforms and Arabic sites, hand-written and deployed.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2308080A'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-size='34' font-style='italic' text-anchor='middle' fill='%23F5F0EA'%3EM%3C/text%3E%3Ctext x='52' y='45' font-family='Georgia,serif' font-size='20' font-style='italic' text-anchor='middle' fill='%23F2A03D'%3Et%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="assets/css/site.css">
+<script>document.documentElement.classList.remove('no-js');document.documentElement.classList.add('js');</script>
+</head>
+<body>
+
+<!-- ============ intro / voice gate ============ -->
+<div class="intro" id="intro" aria-hidden="false">
+  <div class="intro__langs" role="group" aria-label="Language / اللغة">
+    <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+    <button type="button" data-set-lang="ar" aria-pressed="false">عربي</button>
+  </div>
+  <div class="intro__inner">
+    <span class="intro__mark" aria-hidden="true">M<i>t</i></span>
+    <p class="intro__name">
+      <span class="intro__line"><span class="en">Mohamed</span><span class="ar">محمد</span></span>
+      <span class="intro__line intro__line--serif"><span class="en">Tamer</span><span class="ar">تامر</span></span>
+    </p>
+    <p class="intro__kicker"><span class="en">Web Developer · Beni Suef, Egypt</span><span class="ar">مطوّر مواقع · بني سويف، مصر</span></p>
+    <div class="intro__actions">
+      <button class="btn btn--primary intro__enter" id="enterSound" type="button">
+        <span class="en">Enter with sound</span><span class="ar">ادخل بالصوت</span>
+        <span class="btn__wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      </button>
+      <button class="intro__quiet" id="enterQuiet" type="button"><span class="en">continue without sound</span><span class="ar">كمّل من غير صوت</span></button>
+    </div>
+    <p class="intro__note"><span class="en">A spoken hello, about ten seconds. Browsers only play sound after a tap.</span><span class="ar">ترحيب بصوت، حوالي عشر ثواني. المتصفح مش بيشغّل صوت غير لما تدوس.</span></p>
+  </div>
+</div>
+
+<!-- ============ top bar ============ -->
+<header class="top" id="top">
+  <a class="brand" href="#hero" aria-label="Mohamed Tamer">
+    <span class="brand__mark">M<i>t</i></span>
+    <span class="brand__name"><span class="en">Mohamed Tamer</span><span class="ar">محمد تامر</span></span>
+  </a>
+  <nav class="nav" id="nav" aria-label="Sections">
+    <a href="#work"><span class="en">Work</span><span class="ar">أعمالي</span></a>
+    <a href="#about"><span class="en">About</span><span class="ar">عني</span></a>
+    <a href="#services"><span class="en">Services</span><span class="ar">خدماتي</span></a>
+    <a href="#journey"><span class="en">Journey</span><span class="ar">رحلتي</span></a>
+    <a href="#contact"><span class="en">Contact</span><span class="ar">تواصل</span></a>
+  </nav>
+  <div class="top__tools">
+    <button class="icon-btn" id="voiceBtn" type="button" aria-label="Play the spoken greeting" title="Play the spoken greeting">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h3l5 4V5L7 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+    <button class="icon-btn lang-btn" id="langBtn" type="button" aria-label="Switch language">ع</button>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch theme">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/></g></svg>
+    </button>
+    <a class="btn btn--primary top__cta" href="#contact"><span class="en">Let's talk</span><span class="ar">كلّمني</span><span aria-hidden="true">↗</span></a>
+    <button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ hero ============ -->
+<section class="hero" id="hero">
+  <p class="eyebrow eyebrow--hero">
+    <span class="dot" aria-hidden="true"></span>
+    <span class="en">Open to freelance work</span><span class="ar">متاح لشغل فريلانس</span>
+    <span class="sep" aria-hidden="true">·</span>
+    <span class="en">Beni Suef, Egypt</span><span class="ar">بني سويف، مصر</span>
+  </p>
+
+  <div class="hero__stage">
+    <h1 class="hero__name">
+      <span class="hero__word hero__word--first"><span class="en">Mohamed</span><span class="ar">محمد</span></span>
+      <span class="hero__portrait">
+        <span class="hero__ring" aria-hidden="true"></span>
+        <img src="assets/img/portrait.webp" width="800" height="800" alt="Mohamed Tamer" fetchpriority="high">
+      </span>
+      <span class="hero__word hero__word--last"><span class="en">Tamer</span><span class="ar">تامر</span></span>
+    </h1>
+  </div>
+
+  <div class="hero__foot">
+    <div class="hero__lead">
+      <h2 class="hero__role"><span class="en">Web Developer <span class="x">×</span> Front-end</span><span class="ar">مطوّر ويب <span class="x">×</span> فرونت إند</span></h2>
+      <p class="hero__copy">
+        <span class="en">I build sites that open fast and look deliberate: a beauty store with 137 products, a course platform in Arabic, a hotel built to a reference. Hand-written HTML, CSS and JavaScript, live the same week.</span>
+        <span class="ar">ببني مواقع بتفتح بسرعة وشكلها مقصود: متجر مستحضرات فيه ١٣٧ منتج، منصة كورسات بالعربي، وموقع فندق مبني على ريفرنس. HTML و CSS و JavaScript مكتوبين بالإيد، وبينزل لايف في نفس الأسبوع.</span>
+      </p>
+    </div>
+    <div class="hero__cta">
+      <a class="btn btn--primary btn--lg" href="#work"><span class="en">See the work</span><span class="ar">شوف الأعمال</span><span aria-hidden="true">↗</span></a>
+      <div class="hero__mini">
+        <a href="#contact"><span class="en">Email me</span><span class="ar">كلّمني</span></a>
+        <a href="https://www.linkedin.com/in/mohamed-tamer-energy" target="_blank" rel="noopener">LinkedIn <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ marquee strip ============ -->
+<div class="strip" aria-hidden="true">
+  <div class="strip__track">
+    <span>HTML</span><i></i><span>CSS</span><i></i><span>JavaScript</span><i></i><span class="en">Arabic RTL</span><span class="ar">عربي RTL</span><i></i><span class="en">E-commerce</span><span class="ar">متاجر</span><i></i><span class="en">Responsive</span><span class="ar">موبايل</span><i></i><span>Vercel</span><i></i><span class="en">Hand-coded</span><span class="ar">مكتوب بالإيد</span><i></i>
+    <span>HTML</span><i></i><span>CSS</span><i></i><span>JavaScript</span><i></i><span class="en">Arabic RTL</span><span class="ar">عربي RTL</span><i></i><span class="en">E-commerce</span><span class="ar">متاجر</span><i></i><span class="en">Responsive</span><span class="ar">موبايل</span><i></i><span>Vercel</span><i></i><span class="en">Hand-coded</span><span class="ar">مكتوب بالإيد</span><i></i>
+  </div>
+</div>
+
+<!-- ============ 01 work ============ -->
+<section class="sec" id="work">
+  <div class="sec__head reveal">
+    <p class="eyebrow"><span>01</span> — <span class="en">Work</span><span class="ar">أعمالي</span></p>
+    <h2 class="sec__title">
+      <span class="en">Four sites, four<br><em>different problems.</em></span>
+      <span class="ar">أربع مواقع،<br><em>أربع مشاكل مختلفة.</em></span>
+    </h2>
+    <p class="sec__sub">
+      <span class="en">Two are live client work. One is a concept built to a reference. One I built while training. Each one is labelled for what it is.</span>
+      <span class="ar">اتنين شغل عملاء لايف. واحد تصميم تجريبي على ريفرنس. وواحد بنيته وأنا بتدرب. كل واحد مكتوب جنبه هو إيه بالظبط.</span>
+    </p>
+  </div>
+
+  <article class="proj reveal">
+    <div class="proj__meta">
+      <span class="proj__num">01 / 04</span>
+      <span class="proj__cat"><span class="en">E-commerce</span><span class="ar">متجر إلكتروني</span></span>
+      <span class="proj__flag proj__flag--client"><span class="en">Client work</span><span class="ar">شغل عميل</span></span>
+    </div>
+    <div class="proj__text">
+      <h3>Beauty Store</h3>
+      <p class="en">A store for a skincare, makeup and perfume shop: five categories, 137 products with size and scent options, a cart, and orders that land on the owner's WhatsApp. Arabic and right to left, with an admin panel for adding products.</p>
+      <p class="ar">متجر لمحل مستحضرات عناية وميكب وعطور: خمس فئات، ١٣٧ منتج، وكل منتج ليه اختيارات في المقاس والريحة، سلة شراء، والطلب بيوصل على واتساب صاحب المحل. عربي من اليمين للشمال، وفيه لوحة تحكم لإضافة المنتجات.</p>
+      <ul class="tags">
+        <li>HTML / CSS / JS</li><li class="en">E-commerce</li><li class="ar">متجر</li><li>RTL</li><li class="en">Admin panel</li><li class="ar">لوحة تحكم</li>
+      </ul>
+      <div class="proj__links">
+        <a class="proj__live" href="https://beauty-store-sepia-seven.vercel.app/" target="_blank" rel="noopener"><span class="en">Open the store</span><span class="ar">افتح المتجر</span> <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+    <figure class="proj__shot">
+      <img src="assets/img/p-beauty.webp" width="1200" height="750" loading="lazy" alt="Beauty Store: category circles and a product grid with prices in Arabic">
+    </figure>
+  </article>
+
+  <article class="proj proj--flip reveal">
+    <div class="proj__meta">
+      <span class="proj__num">02 / 04</span>
+      <span class="proj__cat"><span class="en">Education</span><span class="ar">تعليم</span></span>
+      <span class="proj__flag proj__flag--client"><span class="en">Client work</span><span class="ar">شغل عميل</span></span>
+    </div>
+    <div class="proj__text">
+      <h3>Masar Academy</h3>
+      <p class="en">A course platform in Arabic: four pages that switch without a reload, a course library with filters, a page per course with the syllabus and the sessions, a dark mode, and a WhatsApp button on every page.</p>
+      <p class="ar">منصة كورسات بالعربي: أربع صفحات التنقل بينهم من غير reload، مكتبة كورسات بفلترة، صفحة لكل كورس فيها المحتوى والجلسات، وضع ليلي، وزر واتساب في كل الصفحات.</p>
+      <ul class="tags">
+        <li>HTML / CSS / JS</li><li class="en">Multi-page</li><li class="ar">متعدد الصفحات</li><li class="en">Dark mode</li><li class="ar">وضع ليلي</li><li>RTL</li>
+      </ul>
+      <div class="proj__links">
+        <a class="proj__live" href="https://masar-academy-dusky.vercel.app/" target="_blank" rel="noopener"><span class="en">Open the site</span><span class="ar">افتح الموقع</span> <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+    <figure class="proj__shot">
+      <img src="assets/img/p-masar.webp" width="1200" height="750" loading="lazy" alt="Masar Academy: Arabic hero with a dashboard card and course stats">
+    </figure>
+  </article>
+
+  <article class="proj reveal">
+    <div class="proj__meta">
+      <span class="proj__num">03 / 04</span>
+      <span class="proj__cat"><span class="en">Hospitality</span><span class="ar">ضيافة</span></span>
+      <span class="proj__flag proj__flag--concept"><span class="en">Concept build</span><span class="ar">تصميم تجريبي</span></span>
+    </div>
+    <div class="proj__text">
+      <h3>Riad Anbar</h3>
+      <p class="en">A hotel site for a seven-room riad in Marrakech, built to a reference: a hero that switches with a liquid wipe, a booking bar, a swipe gallery and an enquiry form. The photographs are AI and the footer says the property is not real.</p>
+      <p class="ar">موقع فندق لرياض بسبع أوض في مراكش، مبني على ريفرنس: صورة رئيسية بتتغير بحدّ مية، شريط حجز، جاليري بيتسحب، وفورم استفسار. الصور مولّدة بالذكاء الاصطناعي والفوتر مكتوب فيه إن المكان مش حقيقي.</p>
+      <ul class="tags">
+        <li>HTML / CSS / JS</li><li class="en">Motion</li><li class="ar">حركة</li><li class="en">Booking form</li><li class="ar">فورم حجز</li>
+      </ul>
+      <div class="proj__links">
+        <a class="proj__live" href="https://mohamed043max-glitch.github.io/riad-anbar/" target="_blank" rel="noopener"><span class="en">Open the site</span><span class="ar">افتح الموقع</span> <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+    <figure class="proj__shot">
+      <img src="assets/img/p-riad.webp" width="1200" height="750" loading="lazy" alt="Riad Anbar: dark hotel hero with a courtyard photograph and a booking bar">
+    </figure>
+  </article>
+
+  <article class="proj proj--flip reveal">
+    <div class="proj__meta">
+      <span class="proj__num">04 / 04</span>
+      <span class="proj__cat"><span class="en">Retail</span><span class="ar">تجزئة</span></span>
+      <span class="proj__flag proj__flag--training"><span class="en">Training build</span><span class="ar">تدريب</span></span>
+    </div>
+    <div class="proj__text">
+      <h3>Hartwell &amp; Co.</h3>
+      <p class="en">A heritage menswear store I built while training: light and dark themes, a collection rail, product pages with sizes, and a cart that keeps what you put in it.</p>
+      <p class="ar">متجر ملابس رجالي بتصميم كلاسيكي بنيته وأنا بتدرب: وضع نهاري وليلي، شريط مجموعات، صفحة لكل منتج فيها المقاسات، وسلة شراء بتحفظ اللي فيها.</p>
+      <ul class="tags">
+        <li>HTML / CSS / JS</li><li class="en">Themes</li><li class="ar">ثيمات</li><li class="en">Cart</li><li class="ar">سلة</li><li class="en">Training</li><li class="ar">تدريب</li>
+      </ul>
+      <div class="proj__links">
+        <a class="proj__live" href="https://elsainweb.vercel.app/" target="_blank" rel="noopener"><span class="en">Open the site</span><span class="ar">افتح الموقع</span> <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+    <figure class="proj__shot">
+      <img src="assets/img/p-elsain.webp" width="1200" height="750" loading="lazy" alt="Hartwell and Co: dark menswear hero with a model in a check waistcoat">
+    </figure>
+  </article>
+</section>
+
+<!-- ============ 02 about ============ -->
+<section class="sec sec--about" id="about">
+  <div class="about__grid">
+    <div class="about__left reveal">
+      <p class="eyebrow"><span>02</span> — <span class="en">About</span><span class="ar">عني</span></p>
+      <h2 class="sec__title">
+        <span class="en">The site should<br><em>get out of the way.</em></span>
+        <span class="ar">الموقع المفروض<br><em>مايقفش في السكة.</em></span>
+      </h2>
+    </div>
+    <div class="about__right reveal">
+      <p class="en">I'm Mohamed Tamer, a web developer in Beni Suef, Egypt. I build and ship websites for clients, and I'm studying renewable energy engineering at Beni Suef National University at the same time.</p>
+      <p class="ar">أنا محمد تامر، مطوّر مواقع من بني سويف. ببني مواقع للعملاء وبطلعها لايف، وفي نفس الوقت بدرس هندسة الطاقة المتجددة في جامعة بني سويف الأهلية.</p>
+      <p class="en">I write the code by hand: HTML, CSS and JavaScript, no page builder and no template. That keeps a page small and fast, and it means that when a client asks for a change six months later, there is a real file to open.</p>
+      <p class="ar">بكتب الكود بالإيد: HTML و CSS و JavaScript، من غير page builder ومن غير تمبلت. ده بيخلي الصفحة صغيرة وسريعة، وبيخلي أي تعديل يتطلب بعد شهور ليه ملف حقيقي يتفتح.</p>
+      <p class="en">Arabic sites are built right to left from the first line, with Arabic type and Arabic forms, because most of the people who hire me here need that. When a project needs a database, it runs on Postgres on a free tier, and orders land on WhatsApp.</p>
+      <p class="ar">المواقع العربية بتتبني من اليمين للشمال من أول سطر، بخط عربي وفورمات عربية، لأن أغلب اللي بيشتغلوني هنا محتاجين كده. ولما المشروع يحتاج داتابيز، بيشتغل على Postgres على خطة مجانية، والطلبات بتوصل على واتساب.</p>
+      <ul class="stack">
+        <li>HTML</li><li>CSS</li><li>JavaScript</li><li>Postgres</li><li>Vercel</li><li>GitHub</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 03 services ============ -->
+<section class="sec" id="services">
+  <div class="sec__head reveal">
+    <p class="eyebrow"><span>03</span> — <span class="en">Services</span><span class="ar">خدماتي</span></p>
+    <h2 class="sec__title">
+      <span class="en">From an idea to<br><em>a site that's live.</em></span>
+      <span class="ar">من الفكرة<br><em>لموقع نازل لايف.</em></span>
+    </h2>
+  </div>
+
+  <div class="acc" id="acc">
+    <details class="acc__item" open>
+      <summary>
+        <span class="acc__n">01</span>
+        <span class="acc__t"><span class="en">Website, designed and built</span><span class="ar">موقع كامل، تصميم وبرمجة</span></span>
+        <span class="acc__sign" aria-hidden="true"></span>
+      </summary>
+      <div class="acc__body">
+        <p class="en">One page or several, designed around your content, hand-written, responsive from a small phone up. You get the files, not a locked builder.</p>
+        <p class="ar">صفحة واحدة أو أكتر، التصميم على مقاس المحتوى بتاعك، كود مكتوب بالإيد، وبيشتغل من الموبايل الصغير لفوق. بتاخد الملفات نفسها، مش موقع مقفول في بيلدر.</p>
+        <ul class="tags"><li class="en">Design</li><li class="ar">تصميم</li><li class="en">Build</li><li class="ar">برمجة</li><li class="en">Responsive</li><li class="ar">موبايل</li></ul>
+      </div>
+    </details>
+    <details class="acc__item">
+      <summary>
+        <span class="acc__n">02</span>
+        <span class="acc__t"><span class="en">Online store</span><span class="ar">متجر إلكتروني</span></span>
+        <span class="acc__sign" aria-hidden="true"></span>
+      </summary>
+      <div class="acc__body">
+        <p class="en">Categories, product pages with options, a cart, and orders that reach you on WhatsApp. An admin page so products can be added without touching code.</p>
+        <p class="ar">فئات، صفحة لكل منتج فيها اختيارات، سلة شراء، والطلب بيوصل على واتساب. ولوحة تحكم تضيف منها المنتجات من غير كود.</p>
+        <ul class="tags"><li class="en">Catalog</li><li class="ar">كتالوج</li><li class="en">Cart</li><li class="ar">سلة</li><li class="en">Admin</li><li class="ar">لوحة تحكم</li></ul>
+      </div>
+    </details>
+    <details class="acc__item">
+      <summary>
+        <span class="acc__n">03</span>
+        <span class="acc__t"><span class="en">Arabic and right-to-left</span><span class="ar">مواقع عربية من اليمين للشمال</span></span>
+        <span class="acc__sign" aria-hidden="true"></span>
+      </summary>
+      <div class="acc__body">
+        <p class="en">Arabic type, a right-to-left layout and Arabic forms, built that way from the start rather than flipped at the end.</p>
+        <p class="ar">خط عربي، تخطيط من اليمين للشمال، وفورمات عربية، مبني كده من الأول مش متقلّب في الآخر.</p>
+        <ul class="tags"><li>RTL</li><li class="en">Arabic type</li><li class="ar">خط عربي</li><li class="en">Forms</li><li class="ar">فورمات</li></ul>
+      </div>
+    </details>
+    <details class="acc__item">
+      <summary>
+        <span class="acc__n">04</span>
+        <span class="acc__t"><span class="en">Fixes, speed and mobile</span><span class="ar">إصلاحات وسرعة وموبايل</span></span>
+        <span class="acc__sign" aria-hidden="true"></span>
+      </summary>
+      <div class="acc__body">
+        <p class="en">A section that jumps, images that weigh too much, a page that breaks on phones. I find it, fix it, and tell you what changed and why.</p>
+        <p class="ar">قسم بيتنطط، صور تقيلة، أو صفحة بتتكسر على الموبايل. بلاقيها، بصلّحها، وبقولك اتغير إيه وليه.</p>
+        <ul class="tags"><li class="en">Debugging</li><li class="ar">إصلاح</li><li class="en">Speed</li><li class="ar">سرعة</li><li class="en">Mobile</li><li class="ar">موبايل</li></ul>
+      </div>
+    </details>
+    <details class="acc__item">
+      <summary>
+        <span class="acc__n">05</span>
+        <span class="acc__t"><span class="en">Hosting and domain</span><span class="ar">استضافة ودومين</span></span>
+        <span class="acc__sign" aria-hidden="true"></span>
+      </summary>
+      <div class="acc__body">
+        <p class="en">Deployed on Vercel or GitHub Pages, connected to your own domain with SSL. Free plans where they are enough, so you are not paying monthly for nothing.</p>
+        <p class="ar">بيتنزّل على Vercel أو GitHub Pages، ويتوصل بالدومين بتاعك مع SSL. وخطط مجانية لما تكون كفاية، عشان ماتدفعش شهري على الفاضي.</p>
+        <ul class="tags"><li>Vercel</li><li class="en">GitHub Pages</li><li>SSL</li><li class="en">Domain</li><li class="ar">دومين</li></ul>
+      </div>
+    </details>
+  </div>
+
+  <p class="acc__note reveal">
+    <span class="en">I quote per project, after I've seen the scope. No monthly fee from me.</span>
+    <span class="ar">بحدّد السعر لكل مشروع بعد ما أشوف المطلوب. مفيش أي مبلغ شهري من ناحيتي.</span>
+  </p>
+</section>
+
+<!-- ============ 04 journey ============ -->
+<section class="sec sec--journey" id="journey">
+  <div class="sec__head reveal">
+    <p class="eyebrow"><span>04</span> — <span class="en">Journey</span><span class="ar">رحلتي</span></p>
+    <h2 class="sec__title">
+      <span class="en">Still at the<br><em>beginning, on purpose.</em></span>
+      <span class="ar">لسه في البداية،<br><em>وبقصد.</em></span>
+    </h2>
+  </div>
+  <ol class="rows">
+    <li class="rows__row reveal">
+      <span class="rows__n">01</span>
+      <span class="rows__t"><span class="en">Freelance web developer</span><span class="ar">مطوّر مواقع فريلانس</span></span>
+      <span class="rows__d"><span class="en">Client sites designed, built and deployed: an online store and a course platform, plus concept and training builds of my own.</span><span class="ar">مواقع عملاء بتصميم وبرمجة ونشر: متجر إلكتروني ومنصة كورسات، وكمان تصاميم تجريبية وتدريبية من شغلي.</span></span>
+      <span class="rows__y"><span class="en">2026 — now</span><span class="ar">٢٠٢٦ — الآن</span></span>
+    </li>
+    <li class="rows__row reveal">
+      <span class="rows__n">02</span>
+      <span class="rows__t"><span class="en">Renewable Energy Engineering</span><span class="ar">هندسة الطاقة المتجددة</span></span>
+      <span class="rows__d"><span class="en">Beni Suef National University. First year, expected to finish in 2031.</span><span class="ar">جامعة بني سويف الأهلية. سنة أولى، والمتوقع التخرج ٢٠٣١.</span></span>
+      <span class="rows__y"><span class="en">2026 — 2031</span><span class="ar">٢٠٢٦ — ٢٠٣١</span></span>
+    </li>
+    <li class="rows__row reveal">
+      <span class="rows__n">03</span>
+      <span class="rows__t"><span class="en">Learning by shipping</span><span class="ar">بتعلم وأنا بنزّل شغل</span></span>
+      <span class="rows__d"><span class="en">HTML, CSS and JavaScript, learned by building real pages rather than courses. Every site in the work section is mine, end to end.</span><span class="ar">HTML و CSS و JavaScript، اتعلمتهم ببناء صفحات حقيقية مش بكورسات. كل موقع في قسم الأعمال شغلي من الأول للآخر.</span></span>
+      <span class="rows__y"><span class="en">Ongoing</span><span class="ar">مستمر</span></span>
+    </li>
+  </ol>
+</section>
+
+<!-- ============ 05 contact ============ -->
+<section class="sec contact" id="contact">
+  <div class="contact__grid">
+    <div class="contact__left reveal">
+      <p class="eyebrow"><span>05</span> — <span class="en">Contact</span><span class="ar">تواصل</span></p>
+      <h2 class="sec__title">
+        <span class="en">Let's build<br><em>something.</em></span>
+        <span class="ar">خلّينا نبني<br><em>حاجة.</em></span>
+      </h2>
+      <p class="contact__lead">
+        <span class="en">Tell me what the site has to do and who it's for. I'll reply with a plan, a price and a date.</span>
+        <span class="ar">قولّي الموقع المفروض يعمل إيه ولمين. هرد عليك بخطة وسعر وميعاد.</span>
+      </p>
+      <dl class="facts">
+        <div><dt><span class="en">Email</span><span class="ar">الإيميل</span></dt><dd><a href="mailto:mohamed043max@gmail.com">mohamed043max@gmail.com</a></dd></div>
+        <div><dt>LinkedIn</dt><dd><a href="https://www.linkedin.com/in/mohamed-tamer-energy" target="_blank" rel="noopener">/in/mohamed-tamer-energy</a></dd></div>
+        <div><dt>GitHub</dt><dd><a href="https://github.com/mohamed043max-glitch" target="_blank" rel="noopener">mohamed043max-glitch</a></dd></div>
+        <div><dt><span class="en">Based in</span><span class="ar">مكاني</span></dt><dd><span class="en">Beni Suef, Egypt</span><span class="ar">بني سويف، مصر</span></dd></div>
+      </dl>
+    </div>
+    <form class="contact__form reveal" id="contactForm" novalidate>
+      <div class="field">
+        <label for="f-name"><span class="en">Your name</span><span class="ar">اسمك</span></label>
+        <input id="f-name" name="name" type="text" autocomplete="name" required>
+      </div>
+      <div class="field">
+        <label for="f-mail"><span class="en">Your email</span><span class="ar">إيميلك</span></label>
+        <input id="f-mail" name="email" type="email" autocomplete="email" required>
+      </div>
+      <div class="field">
+        <label for="f-msg"><span class="en">What do you need?</span><span class="ar">محتاج إيه؟</span></label>
+        <textarea id="f-msg" name="message" rows="4" required></textarea>
+      </div>
+      <button class="btn btn--primary btn--lg" type="submit"><span class="en">Send message</span><span class="ar">ابعت الرسالة</span><span aria-hidden="true">↗</span></button>
+      <p class="field__note" id="formNote">
+        <span class="en">This opens your email app with the message ready to send.</span>
+        <span class="ar">ده هيفتح تطبيق الإيميل عندك والرسالة جاهزة للإرسال.</span>
+      </p>
+    </form>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="foot__top">
+    <a class="brand" href="#hero">
+      <span class="brand__mark">M<i>t</i></span>
+      <span class="brand__name"><span class="en">Mohamed Tamer</span><span class="ar">محمد تامر</span></span>
+    </a>
+    <nav class="foot__links">
+      <a href="https://www.linkedin.com/in/mohamed-tamer-energy" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://github.com/mohamed043max-glitch" target="_blank" rel="noopener">GitHub</a>
+      <a href="mailto:mohamed043max@gmail.com"><span class="en">Email</span><span class="ar">إيميل</span></a>
+      <button class="foot__voice" id="voiceBtn2" type="button"><span class="en">Play the greeting</span><span class="ar">اسمع الترحيب</span></button>
+    </nav>
+  </div>
+  <p class="foot__mark" aria-hidden="true"><span class="en">Mohamed Tamer</span><span class="ar">محمد تامر</span></p>
+  <div class="foot__base">
+    <span>© <span id="year">2026</span> Mohamed Tamer</span>
+    <span><span class="en">Web Developer · Beni Suef, Egypt</span><span class="ar">مطوّر مواقع · بني سويف، مصر</span></span>
+  </div>
+</footer>
+
+<audio id="greet" preload="none"></audio>
+<script src="assets/js/site.js"></script>
+</body>
+</html>

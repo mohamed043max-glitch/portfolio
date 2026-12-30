@@ -1,0 +1,234 @@
+/* Mohamed Tamer — portfolio behaviour
+   language · theme · intro gate with the spoken greeting · reveals · form */
+(function () {
+  'use strict';
+
+  var doc = document.documentElement;
+  var LANG_KEY = 'mt.lang';
+  var THEME_KEY = 'mt.theme';
+  var ENTER_KEY = 'mt.entered';
+
+  /* ---------------- language ---------------- */
+  function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+  function guessLang() {
+    var saved = read(LANG_KEY);
+    if (saved === 'ar' || saved === 'en') return saved;
+
+    // the visitor's own browser languages first
+    var langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
+    for (var i = 0; i < langs.length; i++) {
+      var l = String(langs[i] || '').toLowerCase();
+      if (l.indexOf('ar') === 0) return 'ar';
+      if (l.indexOf('en') === 0) return 'en';
+    }
+
+    // then where the device thinks it is
+    try {
+      var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+      if (tz === 'Africa/Cairo' || tz.indexOf('Africa/') === 0 && /Cairo|Alexandria/.test(tz)) return 'ar';
+    } catch (e) {}
+
+    return 'en';
+  }
+
+  function applyLang(lang, remember) {
+    doc.setAttribute('data-lang', lang);
+    doc.setAttribute('lang', lang);
+    doc.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+    var btn = document.getElementById('langBtn');
+    if (btn) {
+      btn.textContent = lang === 'ar' ? 'EN' : 'ع';
+      btn.setAttribute('aria-label', lang === 'ar' ? 'Switch to English' : 'التبديل إلى العربية');
+    }
+    var audio = document.getElementById('greet');
+    if (audio) {
+      audio.setAttribute('src', 'assets/audio/greet-' + lang + '.mp3');
+      audio.setAttribute('data-lang', lang);
+    }
+    var setBtns = document.querySelectorAll('[data-set-lang]');
+    for (var i = 0; i < setBtns.length; i++) {
+      setBtns[i].setAttribute('aria-pressed', setBtns[i].getAttribute('data-set-lang') === lang ? 'true' : 'false');
+    }
+    if (remember) store(LANG_KEY, lang);
+    document.title = lang === 'ar'
+      ? 'محمد تامر — مطوّر مواقع'
+      : 'Mohamed Tamer — Web Developer';
+  }
+
+  /* ---------------- theme ---------------- */
+  function applyTheme(theme, remember) {
+    doc.setAttribute('data-theme', theme);
+    var btn = document.getElementById('themeBtn');
+    if (btn) btn.setAttribute('aria-label', theme === 'dark' ? 'Switch to light' : 'Switch to dark');
+    if (remember) store(THEME_KEY, theme);
+  }
+
+  /* ---------------- greeting audio ---------------- */
+  var greetTried = false;
+  function playGreeting() {
+    var audio = document.getElementById('greet');
+    if (!audio) return;
+    try {
+      audio.currentTime = 0;
+      var p = audio.play();
+      if (p && p.catch) p.catch(function () { /* no file or blocked: stay quiet */ });
+    } catch (e) {}
+  }
+
+  /* ---------------- intro ---------------- */
+  function initIntro() {
+    var intro = document.getElementById('intro');
+    if (!intro) return;
+
+    var already = false;
+    try { already = sessionStorage.getItem(ENTER_KEY) === '1'; } catch (e) {}
+
+    if (already) { intro.classList.add('is-done'); intro.setAttribute('aria-hidden', 'true'); return; }
+
+    document.body.classList.add('is-locked');
+
+    function enter(withSound) {
+      if (withSound) playGreeting();
+      intro.classList.add('is-done');
+      intro.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('is-locked');
+      try { sessionStorage.setItem(ENTER_KEY, '1'); } catch (e) {}
+    }
+
+    var sound = document.getElementById('enterSound');
+    var quiet = document.getElementById('enterQuiet');
+    if (sound) sound.addEventListener('click', function () { enter(true); });
+    if (quiet) quiet.addEventListener('click', function () { enter(false); });
+
+    // never hold the page hostage
+    setTimeout(function () { if (!intro.classList.contains('is-done')) enter(false); }, 12000);
+  }
+
+  /* ---------------- reveals ---------------- */
+  function initReveals() {
+    var items = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+    if (!items.length) return;
+    if (!('IntersectionObserver' in window)) {
+      items.forEach(function (el) { el.classList.add('is-in'); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -12% 0px', threshold: 0.08 });
+    items.forEach(function (el) { io.observe(el); });
+  }
+
+  /* ---------------- menu ---------------- */
+  function initMenu() {
+    var burger = document.getElementById('burger');
+    var nav = document.getElementById('nav');
+    if (!burger || !nav) return;
+
+    function close() {
+      nav.classList.remove('is-open');
+      burger.setAttribute('aria-expanded', 'false');
+    }
+    burger.addEventListener('click', function () {
+      var open = nav.classList.toggle('is-open');
+      burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    nav.addEventListener('click', function (e) {
+      if (e.target.closest('a')) close();
+    });
+    window.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+  }
+
+  /* ---------------- contact form ---------------- */
+  function initForm() {
+    var form = document.getElementById('contactForm');
+    if (!form) return;
+    var note = document.getElementById('formNote');
+    var lang = function () { return doc.getAttribute('data-lang') === 'ar' ? 'ar' : 'en'; };
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var name = form.elements.name;
+      var mail = form.elements.email;
+      var msg = form.elements.message;
+      var bad = false;
+
+      [[name, name.value.trim() !== ''], [mail, /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail.value.trim())], [msg, msg.value.trim().length > 3]].forEach(function (pair) {
+        var field = pair[0].closest('.field');
+        if (!pair[1]) { bad = true; if (field) field.classList.add('is-bad'); }
+        else if (field) field.classList.remove('is-bad');
+      });
+      if (bad) return;
+
+      var isAr = lang() === 'ar';
+      var subject = isAr
+        ? 'موقع جديد — ' + name.value.trim()
+        : 'New website project — ' + name.value.trim();
+      var body = (isAr ? 'الاسم: ' : 'Name: ') + name.value.trim() + '\n' +
+                 (isAr ? 'الإيميل: ' : 'Email: ') + mail.value.trim() + '\n\n' +
+                 msg.value.trim();
+
+      if (note) {
+        note.innerHTML = isAr
+          ? 'بفتح تطبيق الإيميل عندك… لو مافتحش، ابعت على <a href="mailto:mohamed043max@gmail.com">mohamed043max@gmail.com</a>'
+          : 'Opening your email app… if nothing happens, write to <a href="mailto:mohamed043max@gmail.com">mohamed043max@gmail.com</a>';
+      }
+      window.location.href = 'mailto:mohamed043max@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    });
+  }
+
+  /* ---------------- boot ---------------- */
+  function boot() {
+    var theme = read(THEME_KEY);
+    if (!theme) {
+      theme = (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
+    }
+    applyTheme(theme, false);
+    applyLang(guessLang(), false);
+    initIntro();
+    initReveals();
+    initMenu();
+    initForm();
+
+    var setLangBtns = document.querySelectorAll('[data-set-lang]');
+    for (var si = 0; si < setLangBtns.length; si++) {
+      setLangBtns[si].addEventListener('click', function () {
+        applyLang(this.getAttribute('data-set-lang'), true);
+      });
+    }
+
+    var langBtn = document.getElementById('langBtn');
+    if (langBtn) langBtn.addEventListener('click', function () {
+      var next = doc.getAttribute('data-lang') === 'ar' ? 'en' : 'ar';
+      applyLang(next, true);
+    });
+
+    var themeBtn = document.getElementById('themeBtn');
+    if (themeBtn) themeBtn.addEventListener('click', function () {
+      applyTheme(doc.getAttribute('data-theme') === 'dark' ? 'light' : 'dark', true);
+    });
+
+    ['voiceBtn', 'voiceBtn2'].forEach(function (id) {
+      var b = document.getElementById(id);
+      if (b) b.addEventListener('click', playGreeting);
+    });
+
+    var year = document.getElementById('year');
+    if (year) year.textContent = String(new Date().getFullYear());
+  }
+
+  try {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+    else boot();
+  } catch (err) {
+    doc.classList.remove('js');
+    var intro = document.getElementById('intro');
+    if (intro) intro.style.display = 'none';
+  }
+})();
