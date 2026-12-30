@@ -11,6 +11,7 @@ const mouse = process.argv.includes('--mouse');
 const scrollMode = process.argv.includes('--scroll');
 const wheelMode = process.argv.includes('--wheel');
 const scrollTap = process.argv.includes('--scroll-tap');
+const enterMode = process.argv.includes('--enter');
 const labelArg = process.argv.indexOf('--label');
 const label = labelArg > -1 ? process.argv[labelArg + 1] : 'run';
 
@@ -129,7 +130,15 @@ async function main() {
           touches: window.__touches || 0,
           lastEvent: window.__lastEvent,
           scrollY: Math.round(window.scrollY),
-          activation: navigator.userActivation ? {active: navigator.userActivation.isActive, ever: navigator.userActivation.hasBeenActive} : null
+          activation: navigator.userActivation ? {active: navigator.userActivation.isActive, ever: navigator.userActivation.hasBeenActive} : null,
+          intro: (function(){ var i = document.getElementById('intro'); if(!i) return null;
+            var cs = getComputedStyle(i);
+            return { done: i.classList.contains('is-done'), display: cs.display, visibility: cs.visibility, opacity: cs.opacity }; })(),
+          locked: document.body.classList.contains('is-locked'),
+          portrait: (function(){ var im = document.querySelector('.hero__portrait img'); if(!im) return null;
+            return { natural: im.naturalWidth + 'x' + im.naturalHeight, complete: im.complete,
+                     box: Math.round(im.getBoundingClientRect().width) + 'x' + Math.round(im.getBoundingClientRect().height),
+                     visible: im.getBoundingClientRect().width > 0 }; })()
         });
       })()`, returnByValue: true,
     }, S);
@@ -163,7 +172,22 @@ async function main() {
     await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: x, y: y, button: 'left', clickCount: 1 }, S);
   }
 
-  if (scrollMode || scrollTap) {
+  async function tapEnter() {
+    const r = await send('Runtime.evaluate', {
+      expression: `(function(){ var b = document.getElementById('enterSound'); if(!b) return 'none';
+        var r = b.getBoundingClientRect(); return JSON.stringify({ x: r.x + r.width/2, y: r.y + r.height/2, w: r.width, h: r.height }); })()`,
+      returnByValue: true,
+    }, S);
+    const box = JSON.parse(r.result.value);
+    if (box === 'none') throw new Error('no enter button');
+    await tap(box.x, box.y);
+    return box;
+  }
+
+  if (enterMode) {
+    const box = await tapEnter();
+    console.log('tapped enter at', JSON.stringify(box));
+  } else if (scrollMode || scrollTap) {
     await thumbScroll();
   } else if (wheelMode) {
     await wheel();
@@ -177,7 +201,9 @@ async function main() {
   const after = await read();
 
   // second gesture, to see whether a rejected play retries
-  if (scrollTap) {
+  if (enterMode) {
+    // no second gesture needed: the button press is the whole path
+  } else if (scrollTap) {
     await tap(200, 500);
   } else if (scrollMode) {
     // no second gesture: the point is whether the scroll alone started it

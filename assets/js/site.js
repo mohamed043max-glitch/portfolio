@@ -6,6 +6,7 @@
   var doc = document.documentElement;
   var LANG_KEY = 'mt.lang';
   var THEME_KEY = 'mt.theme';
+  var ENTER_KEY = 'mt.entered';
 
   /* ---------------- language ---------------- */
   function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -106,26 +107,26 @@
     else playGreeting();
   }
 
-  /* ---------------- the greeting arms itself ---------------- */
-  /* The page opens straight into the site. The file is fetched and buffered on load,
-     then the greeting starts on the visitor's first real gesture: once, from inside
-     the gesture handler itself, and it retries on the next gesture if a browser
-     refuses the first attempt. */
+  /* ---------------- the greeting plays from the intro button ---------------- */
+  /* The intro screen is the gesture. Its "Enter with sound" button starts the greeting
+     from inside the click handler, which is the one path browsers always allow. The
+     retry chain stays armed underneath, so if a browser refuses that first attempt the
+     greeting still starts on the visitor's next tap, scroll or keypress. */
   function initGreetingArm() {
     var audio = greetAudio();
-    if (!audio) return;
+    if (!audio) return null;
 
     audio.preload = 'auto';
     try { audio.load(); } catch (e) {}
 
     var settled = false;
     var pending = false;
+    var armed = false;
     var lastScrollTry = 0;
     // bubble phase on the document: a capture listener on window runs before the
     // browser has registered the gesture as user activation, and the play is refused
     var EVENTS = ['touchend', 'touchstart', 'pointerup', 'pointerdown', 'mousedown', 'click', 'keydown'];
-    // the visitor asked for scrolling to start the greeting, so scroll and wheel are
-    // triggers of their own, not just whatever gesture the browser reports with them
+    // scrolling is a trigger of its own, not just whatever gesture the browser reports
     var SCROLL_EVENTS = ['scroll', 'wheel'];
 
     function off() {
@@ -176,14 +177,61 @@
       attempt(true);
     }
 
-    var i;
-    for (i = 0; i < EVENTS.length; i++) {
-      document.addEventListener(EVENTS[i], onGesture, { passive: true });
+    function arm() {
+      if (armed) return;
+      armed = true;
+      var i;
+      for (i = 0; i < EVENTS.length; i++) {
+        document.addEventListener(EVENTS[i], onGesture, { passive: true });
+      }
+      for (i = 0; i < SCROLL_EVENTS.length; i++) {
+        document.addEventListener(SCROLL_EVENTS[i], onScroll, { passive: true });
+        window.addEventListener(SCROLL_EVENTS[i], onScroll, { passive: true });
+      }
     }
-    for (i = 0; i < SCROLL_EVENTS.length; i++) {
-      document.addEventListener(SCROLL_EVENTS[i], onScroll, { passive: true });
-      window.addEventListener(SCROLL_EVENTS[i], onScroll, { passive: true });
+
+    return { arm: arm, tryNow: function () { attempt(false); } };
+  }
+
+  /* ---------------- intro gate ---------------- */
+  function initIntro(arm) {
+    var intro = document.getElementById('intro');
+    if (!intro) { if (arm) arm.arm(); return; }
+
+    var already = false;
+    try { already = sessionStorage.getItem(ENTER_KEY) === '1'; } catch (e) {}
+
+    if (already) {
+      intro.classList.add('is-done');
+      intro.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('is-locked');
+      if (arm) arm.arm();
+      return;
     }
+
+    document.body.classList.add('is-locked');
+
+    function enter(withSound) {
+      intro.classList.add('is-done');
+      intro.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('is-locked');
+      try { sessionStorage.setItem(ENTER_KEY, '1'); } catch (e) {}
+      if (withSound && arm) arm.arm();
+    }
+
+    var sound = document.getElementById('enterSound');
+    var quiet = document.getElementById('enterQuiet');
+
+    if (sound) sound.addEventListener('click', function () {
+      enter(true);
+      if (arm) arm.tryNow(); // the click itself is the activation; this plays from it
+    });
+    if (quiet) quiet.addEventListener('click', function () { enter(false); });
+
+    // never hold the page hostage
+    setTimeout(function () {
+      if (!intro.classList.contains('is-done')) enter(false);
+    }, 20000);
   }
 
   /* ---------------- reveals ---------------- */
@@ -271,7 +319,8 @@
     }
     applyTheme(theme, false);
     applyLang(guessLang(), false);
-    initGreetingArm();
+    var greeting = initGreetingArm();
+    initIntro(greeting);
     initReveals();
     initMenu();
     initForm();

@@ -16,6 +16,30 @@
 </head>
 <body>
 
+<!-- ============ intro / voice gate ============ -->
+<div class="intro" id="intro" aria-hidden="false">
+  <div class="intro__langs" role="group" aria-label="Language / اللغة">
+    <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+    <button type="button" data-set-lang="ar" aria-pressed="false">عربي</button>
+  </div>
+  <div class="intro__inner">
+    <span class="intro__mark" aria-hidden="true">M<i>t</i></span>
+    <p class="intro__name">
+      <span class="intro__line"><span class="en">Mohamed</span><span class="ar">محمد</span></span>
+      <span class="intro__line intro__line--serif"><span class="en">Tamer</span><span class="ar">تامر</span></span>
+    </p>
+    <p class="intro__kicker"><span class="en">Web Developer · Beni Suef, Egypt</span><span class="ar">مطوّر مواقع · بني سويف، مصر</span></p>
+    <div class="intro__actions">
+      <button class="btn btn--primary intro__enter" id="enterSound" type="button">
+        <span class="en">Enter with sound</span><span class="ar">ادخل بالصوت</span>
+        <span class="btn__wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      </button>
+      <button class="intro__quiet" id="enterQuiet" type="button"><span class="en">continue without sound</span><span class="ar">كمّل من غير صوت</span></button>
+    </div>
+    <p class="intro__note"><span class="en">A spoken hello, about fifteen seconds. Browsers only play sound after a tap.</span><span class="ar">ترحيب بصوت، حوالي ربع دقيقة. المتصفح مش بيشغّل صوت غير لما تدوس.</span></p>
+  </div>
+</div>
+
 <!-- ============ top bar ============ -->
 <header class="top" id="top">
   <a class="brand" href="#hero" aria-label="Mohamed Tamer">
@@ -53,8 +77,12 @@
 
   <div class="hero__stage">
     <h1 class="hero__name">
-      <span class="hero__line hero__line--sans"><span class="en">Mohamed</span><span class="ar">محمد</span></span>
-      <span class="hero__line hero__line--serif"><span class="en">Tamer</span><span class="ar">تامر</span></span>
+      <span class="hero__word hero__word--first"><span class="en">Mohamed</span><span class="ar">محمد</span></span>
+      <span class="hero__portrait">
+        <span class="hero__ring" aria-hidden="true"></span>
+        <img src="assets/img/portrait.webp" width="800" height="800" alt="Mohamed Tamer" fetchpriority="high">
+      </span>
+      <span class="hero__word hero__word--last"><span class="en">Tamer</span><span class="ar">تامر</span></span>
     </h1>
   </div>
 
@@ -139,6 +167,7 @@
     </div>
     <div class="proj__text">
       <h3>Beauty Store</h3>
+      <p class="proj__delivery"><span class="en">Delivered to the shop in December 2026 · live and in use</span><span class="ar">اتسلّم للمحل في ديسمبر ٢٠٢٦ · شغّال ومستخدم</span></p>
       <p class="proj__scope"><span class="en">137 products · five categories · size and scent options · Arabic RTL · orders to WhatsApp</span><span class="ar">١٣٧ منتج · خمس فئات · اختيارات مقاس وريحة · عربي RTL · الطلبات على واتساب</span></p>
       <p class="en">A store for a skincare, makeup and perfume shop: five categories, 137 products with size and scent options, a cart, and orders that land on the owner's WhatsApp. Arabic and right to left, with an admin panel for adding products.</p>
       <p class="ar">متجر لمحل مستحضرات عناية وميكب وعطور: خمس فئات، ١٣٧ منتج، وكل منتج ليه اختيارات في المقاس والريحة، سلة شراء، والطلب بيوصل على واتساب صاحب المحل. عربي من اليمين للشمال، وفيه لوحة تحكم لإضافة المنتجات.</p>
