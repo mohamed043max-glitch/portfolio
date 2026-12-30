@@ -6,7 +6,6 @@
   var doc = document.documentElement;
   var LANG_KEY = 'mt.lang';
   var THEME_KEY = 'mt.theme';
-  var ENTER_KEY = 'mt.entered';
 
   /* ---------------- language ---------------- */
   function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -79,13 +78,6 @@
     }
   }
 
-  function stopGreeting() {
-    var audio = greetAudio();
-    setVoiceState(false);
-    if (!audio) return;
-    try { audio.pause(); audio.currentTime = 0; } catch (e) {}
-  }
-
   function playGreeting() {
     var audio = greetAudio();
     if (!audio) return null;
@@ -98,13 +90,6 @@
        .catch(function () { setVoiceState(false); });
     } else { setVoiceState(true); }
     return p;
-  }
-
-  function toggleGreeting() {
-    var audio = greetAudio();
-    if (!audio) return;
-    if (!audio.paused && !audio.ended) stopGreeting();
-    else playGreeting();
   }
 
   /* ---------------- the greeting plays from the intro button ---------------- */
@@ -193,67 +178,22 @@
     return { arm: arm, tryNow: function () { attempt(false); } };
   }
 
-  /* ---------------- intro gate ---------------- */
-  /* The intro screen has no buttons. Any tap, click or key press comes in, and that
-     same gesture starts the spoken greeting. If a browser refuses the play, the retry
-     chain stays armed, so the first button pressed inside the site starts it. Nothing
-     in the UI stops, mutes or replays-by-toggle the greeting. */
+  /* ---------------- intro ---------------- */
+  /* The intro holds for a moment and steps out of the way on its own: no button, no
+     prompt, nothing to press. The greeting then waits for the visitor's first press
+     inside the site, which is a real gesture, so the browser allows the play. */
   function initIntro(arm) {
     var intro = document.getElementById('intro');
     if (!intro) { if (arm) arm.arm(); return; }
 
-    var already = false;
-    try { already = sessionStorage.getItem(ENTER_KEY) === '1'; } catch (e) {}
+    document.body.classList.add('is-locked');
 
-    if (already) {
+    setTimeout(function () {
       intro.classList.add('is-done');
       intro.setAttribute('aria-hidden', 'true');
       document.body.classList.remove('is-locked');
       if (arm) arm.arm();
-      return;
-    }
-
-    document.body.classList.add('is-locked');
-
-    var entered = false;
-
-    // the tap that comes in must not land on whatever sits under the screen
-    function swallow(e) {
-      if (e.target && e.target.closest && e.target.closest('.intro__langs')) return;
-      e.preventDefault();
-      e.stopPropagation();
-    }
-
-    function enter(withSound) {
-      if (entered) return;
-      entered = true;
-      intro.classList.add('is-done');
-      intro.setAttribute('aria-hidden', 'true');
-      document.body.classList.remove('is-locked');
-      try { sessionStorage.setItem(ENTER_KEY, '1'); } catch (e) {}
-      document.removeEventListener('pointerdown', onDismiss, false);
-      document.removeEventListener('touchstart', onDismiss, false);
-      document.removeEventListener('keydown', onDismiss, false);
-      document.addEventListener('click', swallow, true);
-      setTimeout(function () { document.removeEventListener('click', swallow, true); }, 600);
-      if (arm) {
-        arm.arm();
-        if (withSound) arm.tryNow(); // the same gesture that came in starts the greeting
-      }
-    }
-
-    function onDismiss(e) {
-      // the language switch is the one control that stays usable on the screen
-      if (e && e.target && e.target.closest && e.target.closest('.intro__langs')) return;
-      enter(true);
-    }
-
-    document.addEventListener('pointerdown', onDismiss, { passive: true });
-    document.addEventListener('touchstart', onDismiss, { passive: true });
-    document.addEventListener('keydown', onDismiss, { passive: true });
-
-    // never hold the page hostage
-    setTimeout(function () { if (!entered) enter(false); }, 20000);
+    }, 1700);
   }
 
   /* ---------------- reveals ---------------- */
@@ -365,16 +305,11 @@
       applyTheme(doc.getAttribute('data-theme') === 'dark' ? 'light' : 'dark', true);
     });
 
-    var replay = document.getElementById('voiceBtn2');
-    if (replay) replay.addEventListener('click', playGreeting); // plays only, never stops
     var greet = greetAudio();
     if (greet) {
       greet.addEventListener('ended', function () { setVoiceState(false); });
       greet.addEventListener('error', function () { setVoiceState(false); });
     }
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') stopGreeting();
-    });
 
     var year = document.getElementById('year');
     if (year) year.textContent = String(new Date().getFullYear());
