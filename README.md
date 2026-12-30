@@ -1,7 +1,7 @@
 # Mohamed Tamer — portfolio
 
 Personal site for Mohamed Tamer, a web developer in Beni Suef, Egypt.
-Hand-written HTML, CSS and JavaScript; no framework, no build step.
+Hand-written HTML, CSS and JavaScript; no framework, no build step. AI is used in the work, and every line it produces is reviewed before it ships.
 
 - Bilingual: English and Egyptian Arabic, right-to-left built in, switch in the header.
 - Dark and light themes.
