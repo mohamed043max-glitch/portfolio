@@ -120,21 +120,34 @@
 
     var settled = false;
     var pending = false;
+    var lastScrollTry = 0;
     // bubble phase on the document: a capture listener on window runs before the
     // browser has registered the gesture as user activation, and the play is refused
     var EVENTS = ['touchend', 'touchstart', 'pointerup', 'pointerdown', 'mousedown', 'click', 'keydown'];
+    // the visitor asked for scrolling to start the greeting, so scroll and wheel are
+    // triggers of their own, not just whatever gesture the browser reports with them
+    var SCROLL_EVENTS = ['scroll', 'wheel'];
 
     function off() {
-      for (var i = 0; i < EVENTS.length; i++) {
+      var i;
+      for (i = 0; i < EVENTS.length; i++) {
         document.removeEventListener(EVENTS[i], onGesture, false);
+      }
+      for (i = 0; i < SCROLL_EVENTS.length; i++) {
+        document.removeEventListener(SCROLL_EVENTS[i], onScroll, false);
+        window.removeEventListener(SCROLL_EVENTS[i], onScroll, false);
       }
     }
 
-    function onGesture(e) {
+    function attempt(fromScroll) {
       if (settled || pending) return;
       if (!greetAudio()) return; // the element is not there yet: stay armed
-      var t = e && e.target;
-      if (t && t.closest && t.closest('.voice-toggle')) { settled = true; off(); return; }
+      if (fromScroll) {
+        // a scroll fires in bursts; one attempt per burst is enough
+        var now = Date.now();
+        if (now - lastScrollTry < 250) return;
+        lastScrollTry = now;
+      }
       if (!audio.paused) { settled = true; off(); return; }
 
       var p = playGreeting();
@@ -146,8 +159,30 @@
        .catch(function () { pending = false; /* refused: stay armed and try again */ });
     }
 
-    for (var i = 0; i < EVENTS.length; i++) {
+    function insideVoiceControl(e) {
+      var t = e && e.target;
+      return !!(t && t.closest && t.closest('.voice-toggle'));
+    }
+
+    function onGesture(e) {
+      if (settled || pending) return;
+      if (insideVoiceControl(e)) { settled = true; off(); return; }
+      attempt(false);
+    }
+
+    function onScroll(e) {
+      if (settled || pending) return;
+      if (insideVoiceControl(e)) return;
+      attempt(true);
+    }
+
+    var i;
+    for (i = 0; i < EVENTS.length; i++) {
       document.addEventListener(EVENTS[i], onGesture, { passive: true });
+    }
+    for (i = 0; i < SCROLL_EVENTS.length; i++) {
+      document.addEventListener(SCROLL_EVENTS[i], onScroll, { passive: true });
+      window.addEventListener(SCROLL_EVENTS[i], onScroll, { passive: true });
     }
   }
 

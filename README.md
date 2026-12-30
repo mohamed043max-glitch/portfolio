@@ -5,7 +5,7 @@ Hand-written HTML, CSS and JavaScript; no framework, no build step. AI is used i
 
 - Bilingual: English and Egyptian Arabic, right-to-left built in, switch in the header.
 - Dark and light themes.
-- The spoken greeting plays after the visitor's first tap, never on load.
+- The spoken greeting plays after the visitor's first interaction, never on load: tap, key, scroll or wheel all attempt it, and it keeps retrying until a browser accepts the play.
 - Fonts are self-hosted, so the page has no third-party requests.
 
 ## Work shown

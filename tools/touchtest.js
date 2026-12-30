@@ -8,6 +8,9 @@ const iosThrow = process.argv.includes('--ios-currenttime');
 const slow = process.argv.includes('--slow');
 const early = process.argv.includes('--early');
 const mouse = process.argv.includes('--mouse');
+const scrollMode = process.argv.includes('--scroll');
+const wheelMode = process.argv.includes('--wheel');
+const scrollTap = process.argv.includes('--scroll-tap');
 const labelArg = process.argv.indexOf('--label');
 const label = labelArg > -1 ? process.argv[labelArg + 1] : 'run';
 
@@ -70,7 +73,7 @@ async function main() {
     (function(){
       var orig = HTMLMediaElement.prototype.play;
       HTMLMediaElement.prototype.play = function () {
-        var rec = { at: Math.round(performance.now()), readyState: this.readyState, preload: this.preload, src: this.getAttribute('src') };
+        var rec = { at: Math.round(performance.now()), readyState: this.readyState, preload: this.preload, src: this.getAttribute('src'), via: window.__lastEvent ? window.__lastEvent.type : null };
         window.__plays.push(rec);
         var p = orig.apply(this, arguments);
         if (p && p.then) {
@@ -92,6 +95,11 @@ async function main() {
     })();
     window.__touches = 0;
     window.addEventListener('touchstart', function(){ window.__touches++; }, true);
+    window.__lastEvent = null;
+    ['scroll','wheel','touchstart','touchmove','touchend','pointerdown','pointerup','mousedown','click','keydown']
+      .forEach(function(type){
+        window.addEventListener(type, function(){ window.__lastEvent = { type: type, at: Math.round(performance.now()) }; }, true);
+      });
   `;
   await send('Page.addScriptToEvaluateOnNewDocument', { source: patch }, S);
 
@@ -119,6 +127,8 @@ async function main() {
           error: a && a.error && a.error.code,
           plays: window.__plays || [],
           touches: window.__touches || 0,
+          lastEvent: window.__lastEvent,
+          scrollY: Math.round(window.scrollY),
           activation: navigator.userActivation ? {active: navigator.userActivation.isActive, ever: navigator.userActivation.hasBeenActive} : null
         });
       })()`, returnByValue: true,
@@ -129,34 +139,60 @@ async function main() {
   const before = await read();
 
   // a real gesture: trusted input only
-  if (mouse) {
-    await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: 195, y: 420, button: 'left', clickCount: 1 }, S);
-    await sleep(60);
-    await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: 195, y: 420, button: 'left', clickCount: 1 }, S);
-  } else {
-    await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 195, y: 420, radiusX: 10, radiusY: 10, force: 1 }] }, S);
+  async function tap(x, y) {
+    await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x, y: y, radiusX: 10, radiusY: 10, force: 1 }] }, S);
     await sleep(80);
     await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }, S);
+  }
+  async function thumbScroll() {
+    // what a thumb actually does: press, drag the page up, lift
+    await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 195, y: 700, radiusX: 12, radiusY: 12, force: 1 }] }, S);
+    await sleep(60);
+    for (const y of [660, 600, 540, 480, 420, 360]) {
+      await send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 195, y: y, radiusX: 12, radiusY: 12, force: 1 }] }, S);
+      await sleep(45);
+    }
+    await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }, S);
+  }
+  async function wheel() {
+    await send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: 195, y: 500, deltaX: 0, deltaY: 320 }, S);
+  }
+  async function click(x, y) {
+    await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: x, y: y, button: 'left', clickCount: 1 }, S);
+    await sleep(60);
+    await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: x, y: y, button: 'left', clickCount: 1 }, S);
+  }
+
+  if (scrollMode || scrollTap) {
+    await thumbScroll();
+  } else if (wheelMode) {
+    await wheel();
+  } else if (mouse) {
+    await click(195, 420);
+  } else {
+    await tap(195, 420);
   }
   await sleep(2500);
 
   const after = await read();
 
   // second gesture, to see whether a rejected play retries
-  if (mouse) {
-    await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: 200, y: 500, button: 'left', clickCount: 1 }, S);
-    await sleep(60);
-    await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: 200, y: 500, button: 'left', clickCount: 1 }, S);
+  if (scrollTap) {
+    await tap(200, 500);
+  } else if (scrollMode) {
+    // no second gesture: the point is whether the scroll alone started it
+  } else if (wheelMode) {
+    await click(200, 500);
+  } else if (mouse) {
+    await click(200, 500);
   } else {
-    await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 200, y: 500, radiusX: 10, radiusY: 10, force: 1 }] }, S);
-    await sleep(80);
-    await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }, S);
+    await tap(200, 500);
   }
   await sleep(2000);
 
   const after2 = await read();
 
-  console.log(JSON.stringify({ label, url, iosThrow, slow, early, before, after, after2 }, null, 2));
+  console.log(JSON.stringify({ label, url, iosThrow, slow, early, scrollMode, wheelMode, scrollTap, before, after, after2 }, null, 2));
 
   try { fs.rmSync(profile, { recursive: true, force: true }); } catch (e) {}
   chrome.kill();
