@@ -9,7 +9,7 @@ const port = 9300 + Math.floor(Math.random() * 300);
 const profile = '/tmp/chrome-shot-' + port;
 
 const chrome = spawn('google-chrome', [
-  '--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-sandbox',
+  '--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-sandbox', '--autoplay-policy=no-user-gesture-required', '--mute-audio',
   '--disable-dev-shm-usage', '--force-device-scale-factor=1',
   '--user-data-dir=' + profile,
   '--remote-debugging-port=' + port,

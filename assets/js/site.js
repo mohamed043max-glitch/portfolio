@@ -66,15 +66,43 @@
   }
 
   /* ---------------- greeting audio ---------------- */
-  var greetTried = false;
+  function greetAudio() { return document.getElementById('greet'); }
+
+  function setVoiceState(playing) {
+    var btns = document.querySelectorAll('.voice-toggle');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute('data-playing', playing ? 'true' : 'false');
+      btns[i].setAttribute('aria-pressed', playing ? 'true' : 'false');
+      btns[i].setAttribute('aria-label', playing ? 'Stop the spoken greeting' : 'Play the spoken greeting');
+      btns[i].setAttribute('title', playing ? 'Stop the spoken greeting' : 'Play the spoken greeting');
+    }
+  }
+
+  function stopGreeting() {
+    var audio = greetAudio();
+    setVoiceState(false);
+    if (!audio) return;
+    try { audio.pause(); audio.currentTime = 0; } catch (e) {}
+  }
+
   function playGreeting() {
-    var audio = document.getElementById('greet');
+    var audio = greetAudio();
     if (!audio) return;
     try {
       audio.currentTime = 0;
       var p = audio.play();
-      if (p && p.catch) p.catch(function () { /* no file or blocked: stay quiet */ });
-    } catch (e) {}
+      if (p && p.then) {
+        p.then(function () { setVoiceState(true); })
+         .catch(function () { setVoiceState(false); }); // no file or blocked: stay quiet
+      } else { setVoiceState(true); }
+    } catch (e) { setVoiceState(false); }
+  }
+
+  function toggleGreeting() {
+    var audio = greetAudio();
+    if (!audio) return;
+    if (!audio.paused && !audio.ended) stopGreeting();
+    else playGreeting();
   }
 
   /* ---------------- intro ---------------- */
@@ -187,7 +215,7 @@
   function boot() {
     var theme = read(THEME_KEY);
     if (!theme) {
-      theme = (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
+      theme = 'dark'; // the site is dark by design; the toggle keeps a visitor's choice
     }
     applyTheme(theme, false);
     applyLang(guessLang(), false);
@@ -216,7 +244,15 @@
 
     ['voiceBtn', 'voiceBtn2'].forEach(function (id) {
       var b = document.getElementById(id);
-      if (b) b.addEventListener('click', playGreeting);
+      if (b) b.addEventListener('click', toggleGreeting);
+    });
+    var greet = greetAudio();
+    if (greet) {
+      greet.addEventListener('ended', function () { setVoiceState(false); });
+      greet.addEventListener('error', function () { setVoiceState(false); });
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') stopGreeting();
     });
 
     var year = document.getElementById('year');
